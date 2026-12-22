@@ -33,7 +33,7 @@ jobs:
       - name: Build web application
         run: npm run build
 
-      -       - name: Setup Capacitor Android
+      - name: Setup Capacitor Android
         run: |
           npm install @capacitor/core @capacitor/android
           npm install -D @capacitor/cli
