@@ -1,0 +1,1135 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANTUM ANALYZER — Konsol Pemeriksaan Organ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050a12;
+      --surface: #0a1220;
+      --surface-2: #080f1c;
+      --surface-3: #070e1a;
+      --border: #1a2942;
+      --cyan: #22d3ee;
+      --cyan-strong: #06b6d4;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .app { height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      height: 48px;
+      flex-shrink: 0;
+      background: rgba(7, 14, 26, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      background: none;
+      border: 0;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 15px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--cyan); }
+    nav { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .15s ease;
+    }
+    .step-btn:hover { color: var(--text); background: #0c172a; }
+    .step-btn.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: #cffafe;
+      font-weight: 600;
+    }
+    .step-num {
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: #132138;
+      color: var(--muted);
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn.active .step-num { background: var(--cyan); color: #050a12; font-weight: 700; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: .15s ease;
+    }
+    .btn:hover { border-color: rgba(34, 211, 238, 0.55); }
+    .btn-primary {
+      background: var(--cyan-strong);
+      border-color: var(--cyan-strong);
+      color: #050a12;
+    }
+    .btn-primary:hover { background: var(--cyan); border-color: var(--cyan); }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fda4af;
+    }
+    .btn-active {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 12px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .layer { display: none; flex: 1; min-height: 0; }
+    .layer.active { display: flex; flex-direction: column; gap: 10px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel-head {
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .panel-head h2 { margin: 0; font-size: 13px; font-weight: 600; }
+    .panel-head p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .panel-body { padding: 14px; overflow-y: auto; flex: 1; min-height: 0; }
+    .panel-foot {
+      padding: 10px 14px;
+      background: var(--surface-3);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Layer 1 */
+    .grid-l1 {
+      flex: 1;
+      min-height: 0;
+      min-width: 820px;
+      display: grid;
+      grid-template-columns: 46% 1fr;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; font-weight: 500; color: #e2e8f0; }
+    .input, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .input:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+    textarea { resize: none; line-height: 1.5; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .seg button {
+      padding: 7px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--cyan-strong); color: #050a12; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active { background: rgba(34, 211, 238, 0.18); border-color: var(--cyan); color: #cffafe; }
+    .preset {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-3);
+      cursor: pointer;
+      color: var(--text);
+    }
+    .preset:hover { border-color: var(--cyan); }
+    .preset strong { display: block; font-size: 12px; color: #67e8f9; }
+    .preset small { font-size: 10px; color: var(--muted); }
+    .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin-top: 10px; }
+    .slider-item { display: flex; flex-direction: column; gap: 4px; }
+    .slider-top { display: flex; justify-content: space-between; font-size: 11px; }
+    .slider-top span:last-child { color: var(--cyan); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 14px 0 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Layer 2: Horizontal 2-Column Scanner (no left 10-organ column) */
+    .grid-l2 {
+      flex: 1;
+      min-height: 0;
+      min-width: 780px;
+      display: grid;
+      grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+      gap: 10px;
+    }
+    .scanner-stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background:
+        linear-gradient(rgba(34,211,238,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,0.03) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .body-frame {
+      position: relative;
+      height: calc(100% - 14px);
+      aspect-ratio: 1161 / 1732;
+      max-width: calc(100% - 14px);
+      overflow: hidden;
+      border-radius: 4px;
+    }
+    .body-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .corner-mask {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 52px;
+      height: 52px;
+      background: var(--bg);
+      mask-image: radial-gradient(circle at bottom right, black 46%, transparent 76%);
+      -webkit-mask-image: radial-gradient(circle at bottom right, black 46%, transparent 76%);
+      pointer-events: none;
+    }
+    .laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 54px;
+      top: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent, rgba(34,211,238,0.12) 45%, rgba(34,211,238,0.5) 95%, #f8fafc 100%);
+      box-shadow: 0 4px 18px rgba(34,211,238,0.45);
+      transform: translateY(-100%);
+      display: none;
+    }
+    .laser.active { display: block; }
+    .marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid var(--green);
+      background: rgba(5, 10, 18, 0.85);
+      cursor: pointer;
+      padding: 0;
+      z-index: 10;
+    }
+    .marker.selected {
+      background: var(--green);
+      box-shadow: 0 0 14px currentColor;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+    .marker-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 18px;
+      white-space: nowrap;
+      font-size: 10px;
+      background: rgba(7, 16, 30, 0.94);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .marker.left-label .marker-label { left: auto; right: 18px; }
+    .marker.selected .marker-label, .marker:hover .marker-label { opacity: 1; }
+    .progress-bar { height: 4px; background: #111d30; flex-shrink: 0; }
+    .progress-fill { height: 100%; background: var(--cyan); width: 100%; transition: width .12s linear; }
+
+    /* Right side of Layer 2 */
+    .r-stack { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+    .bio-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr) auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bio-cell {
+      padding: 8px 10px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .bio-cell:hover { background: #0e192d; }
+    .bio-cell small { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+    .bio-cell strong { font-size: 17px; display: inline-block; margin-top: 2px; }
+    .bio-cell span.u { font-size: 10px; color: var(--muted); margin-left: 3px; }
+    .inspector-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 45% 55%;
+    }
+    .insp-left {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      padding: 12px;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .score-card {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(34,211,238,0.06), rgba(5,10,18,0.9));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+    }
+    .score-big { font-size: 42px; font-weight: 700; line-height: 1; }
+    .range-row { margin-bottom: 10px; }
+    .range-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .range-track { height: 8px; background: #111d30; border-radius: 2px; position: relative; overflow: hidden; }
+    .range-win { position: absolute; top: 0; bottom: 0; background: rgba(16,185,129,0.22); border-inline: 1px solid rgba(16,185,129,0.45); }
+    .range-pin { position: absolute; top: 0; bottom: 0; width: 5px; transform: translateX(-50%); }
+
+    /* Monitor */
+    .monitor {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .wave-wrap { position: relative; height: 118px; background: var(--bg); border-right: 1px solid var(--border); }
+    .wave-wrap canvas { width: 100%; height: 100%; display: block; }
+    .wave-lbl { position: absolute; left: 8px; font-size: 10px; pointer-events: none; }
+    .vitals-3 { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-3); }
+    .vital-box {
+      padding: 8px 10px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .vital-box:last-child { border-right: 0; }
+    .vital-box strong { font-size: 22px; line-height: 1.1; }
+    .vital-box small { font-size: 10px; color: var(--muted); }
+
+    /* Layer 3 & 4 */
+    .cards-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .cards-10 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-3); color: var(--muted); font-size: 11px; font-weight: 500; }
+    .ok { color: var(--green); }
+    .warn { color: var(--amber); }
+    .crit { color: var(--red); }
+
+    footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--border);
+      background: var(--surface-3);
+      padding: 6px 16px;
+      font-size: 10px;
+      color: var(--dim);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 40px;
+      background: #0f1e34;
+      border: 1px solid rgba(34,211,238,0.5);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+      z-index: 60;
+    }
+    @media print {
+      header, footer, .no-print { display: none !important; }
+      html, body, .app, main { height: auto !important; overflow: visible !important; background: #fff !important; color: #111 !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="brand" onclick="goLayer('input')" style="display:inline-flex;align-items:center;gap:8px;"><img src="/assets/aistudio/file_0000000098488211a27a828fe0b367ba_2cc3bda8.png" alt="Logo PT. Victoria Duta Expansi" style="width:28px;height:28px;border-radius:999px;background:#fff;padding:1px;object-fit:contain;flex-shrink:0;" /><span>QUANTUM <span>ANALYZER</span></span></button>
+    <nav aria-label="Navigasi 4 Layer">
+      <button class="step-btn active" data-layer="input" onclick="goLayer('input')"><span class="step-num mono">1</span>Input Data</button>
+      <button class="step-btn" data-layer="pindai" onclick="goLayer('pindai')"><span class="step-num mono">2</span>Pindai</button>
+      <button class="step-btn" data-layer="analisis" onclick="goLayer('analisis')"><span class="step-num mono">3</span>Hasil Analisis</button>
+      <button class="step-btn" data-layer="riwayat" onclick="goLayer('riwayat')"><span class="step-num mono">4</span>Riwayat</button>
+    </nav>
+    <button id="headerCta" class="btn btn-primary" onclick="handleHeaderCta()">Mulai Pindai</button>
+  </header>
+
+  <main>
+    <!-- LAYER 1: INPUT DATA -->
+    <section id="layer-input" class="layer active">
+      <div class="grid-l1">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Layer 1 · Input Data Pasien</h2>
+              <p>Lengkapi nama, jenis kelamin, usia, dan keluhan kesehatan sebelum memulai pemindaian.</p>
+            </div>
+            <span id="bmiBadge" class="mono" style="font-size:11px;color:var(--muted)">IMT 23.9</span>
+          </div>
+          <div class="panel-body">
+            <div class="field">
+              <label for="pName">Nama Lengkap</label>
+              <input id="pName" class="input" value="Budi Santoso" oninput="syncPatient()" />
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label>Jenis Kelamin</label>
+                <div class="seg">
+                  <button id="sexL" class="active" type="button" onclick="setSex('L')">Laki-laki</button>
+                  <button id="sexP" type="button" onclick="setSex('P')">Perempuan</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pAge">Usia (tahun)</label>
+                <input id="pAge" class="input mono" type="number" min="1" max="120" value="38" oninput="syncPatient()" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="pComplaint">Keluhan Kesehatan</label>
+              <textarea id="pComplaint" rows="3" placeholder="Tuliskan keluhan yang dirasakan..." oninput="syncPatient()">Pemeriksaan kesehatan berkala (Medical Check-Up tahunan).</textarea>
+              <div class="chips" id="complaintChips"></div>
+            </div>
+            <div class="row3">
+              <div class="field"><label for="pRm">No. RM</label><input id="pRm" class="input mono" value="RM-2026-0418" oninput="syncPatient()" /></div>
+              <div class="field"><label for="pHeight">Tinggi (cm)</label><input id="pHeight" class="input mono" type="number" value="171" oninput="syncPatient()" /></div>
+              <div class="field"><label for="pWeight">Berat (kg)</label><input id="pWeight" class="input mono" type="number" value="70" oninput="syncPatient()" /></div>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span id="l1Status" style="font-size:11px;color:var(--green)">Siap memindai: Budi Santoso</span>
+            <button class="btn btn-primary" onclick="proceedToScan()">Lanjut ke Pindai (60d) →</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Parameter Biometrik & Nilai Lab</h2>
+              <p>Tensi, gula darah, kolesterol, asam urat, dan kadar oksigen darah (SpO₂).</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="row3">
+              <button class="preset" onclick="applyPreset('normal')"><strong>Dewasa Sehat</strong><small>118/76 · SpO₂ 98%</small></button>
+              <button class="preset" onclick="applyPreset('metabolik')"><strong>Risiko Metabolik</strong><small>152/96 · SpO₂ 93%</small></button>
+              <button class="preset" onclick="applyPreset('observasi')"><strong>Perlu Observasi</strong><small>134/85 · SpO₂ 96%</small></button>
+            </div>
+            <div class="section-title">Tanda Vital & Oksigenasi</div>
+            <div class="slider-grid" id="slidersVital"></div>
+            <div class="section-title">Kimia Darah & Profil Lipid</div>
+            <div class="slider-grid" id="slidersLab"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 2: PINDAI (Horizontal 2-Column) -->
+    <section id="layer-pindai" class="layer">
+      <div class="grid-l2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="scanHeaderTitle">Pemindaian Anatomi · Jantung</h2>
+              <p id="scanHeaderPatient" class="mono">RM-2026-0418 · Budi Santoso (L, 38 th)</p>
+            </div>
+            <span id="scanCountSummary" class="mono" style="font-size:11px"></span>
+          </div>
+          <div class="scanner-stage">
+            <span class="mono" style="position:absolute;top:8px;left:10px;font-size:10px;color:var(--dim)">AP</span>
+            <span id="scanOverlayText" class="mono" style="position:absolute;bottom:8px;left:10px;font-size:10px;color:#67e8f9">Siap · 60 dtk</span>
+            <div class="body-frame" id="bodyFrame">
+              <img
+                src="/assets/aistudio/body-front-CNGxv5RQ_198b6940.webp"
+                alt="Pemindaian X-Ray sian tubuh manusia penuh"
+                onerror="this.style.display='none';document.getElementById('fallbackSvg').style.display='block';"
+              />
+              <svg id="fallbackSvg" viewBox="0 0 200 300" style="display:none;width:100%;height:100%;background:#050a12">
+                <g fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.85">
+                  <ellipse cx="100" cy="28" rx="16" ry="20"/>
+                  <path d="M84 52 C68 58 62 72 56 125 L48 160 M116 52 C132 58 138 72 144 125 L152 160"/>
+                  <path d="M74 60 L126 60 L122 148 L78 148 Z"/>
+                  <path d="M80 148 L76 280 M120 148 L124 280"/>
+                </g>
+              </svg>
+              <div class="corner-mask"></div>
+              <div id="laserBeam" class="laser"></div>
+              <div id="markersLayer"></div>
+            </div>
+          </div>
+          <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+          <div class="panel-foot">
+            <button id="scanToggleBtn" class="btn btn-primary" onclick="toggleScan()">Mulai Pindai (60d)</button>
+            <div style="display:flex;gap:6px">
+              <button id="audioToggleBtn" class="btn btn-active" onclick="toggleAudio()">Suara: Aktif</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="r-stack">
+          <div class="bio-strip" id="bioStrip"></div>
+          <div class="panel" style="flex:1">
+            <div class="panel-head">
+              <div>
+                <h2 id="inspTitle">02/10 · Jantung</h2>
+                <p id="inspSystem">Kardiovaskular</p>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="btn" onclick="cycleOrgan(-1)">‹</button>
+                <button class="btn" onclick="cycleOrgan(1)">›</button>
+              </div>
+            </div>
+            <div class="inspector-split">
+              <div class="insp-left">
+                <div class="score-card">
+                  <small class="mono" style="color:var(--muted)" id="inspModality">CT Angiografi Koroner</small>
+                  <div id="inspScore" class="score-big mono ok">95%</div>
+                  <div id="inspStatus" class="mono ok" style="font-size:12px;margin-top:6px">● Baik</div>
+                </div>
+                <div style="font-size:11px;color:var(--muted)" id="inspComplaintLine"></div>
+              </div>
+              <div class="panel-body">
+                <div id="inspBars"></div>
+                <div style="border-top:1px solid var(--border);margin-top:12px;padding-top:10px">
+                  <div style="font-size:11px;font-weight:600;margin-bottom:4px">Ringkasan Klinis</div>
+                  <div id="inspSummary" style="font-size:12px;color:#cbd5e1;line-height:1.5"></div>
+                </div>
+                <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px">
+                  <div style="font-size:11px;font-weight:600;margin-bottom:4px">Saran Tindak Lanjut</div>
+                  <div id="inspRec" style="font-size:12px;color:var(--muted);line-height:1.5"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="monitor">
+            <div class="wave-wrap">
+              <canvas id="waveCanvas"></canvas>
+              <div class="wave-lbl mono" style="top:4px;color:var(--green)">EKG II · 25 mm/s</div>
+              <div class="wave-lbl mono" style="top:42px;color:var(--cyan)">PLETH SpO₂</div>
+              <div id="abpLbl" class="wave-lbl mono" style="top:80px;color:#38bdf8">ABP 118/76 mmHg</div>
+            </div>
+            <div class="vitals-3">
+              <div class="vital-box"><small>Nadi</small><strong id="vHr" class="mono ok">72</strong><small>bpm</small></div>
+              <div class="vital-box"><small>SpO₂</small><strong id="vSpo2" class="mono" style="color:var(--cyan)">98</strong><small>%</small></div>
+              <div class="vital-box"><small>Napas</small><strong id="vRr" class="mono" style="color:#38bdf8">15</strong><small>rpm</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYER 3: HASIL ANALISIS -->
+    <section id="layer-analisis" class="layer">
+      <div class="panel" style="flex-shrink:0">
+        <div class="panel-head">
+          <div>
+            <h2>Layer 3 · Hasil Analisis Lengkap</h2>
+            <p id="l3PatientLine"></p>
+          </div>
+          <div style="display:flex;gap:8px" class="no-print">
+            <button class="btn" onclick="saveCurrentRecord()">Simpan ke Riwayat</button>
+            <button class="btn" onclick="startScan()">Pindai Ulang</button>
+            <button class="btn btn-primary" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+        <div style="padding:12px 14px;font-size:12px;color:#cbd5e1" id="l3Complaint"></div>
+      </div>
+      <div class="cards-5" id="l3BioCards"></div>
+      <div class="cards-10" id="l3OrganCards"></div>
+    </section>
+
+    <!-- LAYER 4: RIWAYAT -->
+    <section id="layer-riwayat" class="layer">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Layer 4 · Riwayat Pemeriksaan</h2>
+            <p>Data tersimpan otomatis secara lokal di browser Anda.</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="exportCsv()">Unduh CSV</button>
+            <button class="btn btn-primary" onclick="saveCurrentRecord()">Simpan Sesi Ini</button>
+          </div>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Pasien</th>
+                <th>Keluhan Kesehatan</th>
+                <th>Tensi</th>
+                <th>Gula</th>
+                <th>Kolesterol</th>
+                <th>Asam Urat</th>
+                <th>SpO₂</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>QUANTUM ANALYZER — Hasil bersifat preventif bukan pengganti diagnosis dokter.</span>
+    <span id="footerPatient" class="mono">Budi Santoso · L, 38 th</span>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+  const SCAN_DURATION_MS = 60000;
+  const STORAGE_KEY = 'quantum_analyzer_standalone_history_v1';
+  const COMPLAINTS = ['Pusing / sakit kepala','Mudah lelah','Nyeri dada / berdebar','Sesak napas','Asam lambung / mual','Nyeri sendi / pegal','Sering haus / kesemutan','Sulit tidur'];
+
+  const state = {
+    layer: 'input',
+    patient: { name: 'Budi Santoso', sex: 'L', age: 38, rm: 'RM-2026-0418', height: 171, weight: 70, notes: 'Pemeriksaan kesehatan berkala (Medical Check-Up tahunan).' },
+    bio: { systolic: 118, diastolic: 76, heartRate: 72, respirationRate: 15, spo2: 98, glucose: 89, totalCholesterol: 178, ldl: 96, hdl: 58, triglycerides: 112, uricAcid: 5.4 },
+    selectedOrganId: 'jantung',
+    isScanning: false,
+    scanProgress: 100,
+    scanRemaining: 60,
+    audioEnabled: true,
+    history: JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'),
+  };
+
+  let audioCtx = null;
+  let scanRaf = null;
+  let lastTickSec = -1;
+  let lastOrganId = null;
+
+  function ensureAudio() {
+    if (!state.audioEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function emitTit(freq = 1480, dur = 0.052, vol = 0.095, offset = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + offset;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t); osc.stop(t + dur + 0.01);
+  }
+  function playComplete() {
+    emitTit(1320, 0.06, 0.09, 0);
+    emitTit(1568, 0.06, 0.09, 0.11);
+    emitTit(1976, 0.12, 0.1, 0.22);
+  }
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+  }
+  function stCls(s) { return s === 'normal' ? 'ok' : s === 'waspada' ? 'warn' : 'crit'; }
+  function stGlyph(s) { return s === 'normal' ? '●' : s === 'waspada' ? '▲' : '■'; }
+  function stLabel(s) { return s === 'normal' ? 'Baik' : s === 'waspada' ? 'Sedang' : 'Perhatian'; }
+  function worst(list) { return list.includes('kritis') ? 'kritis' : list.includes('waspada') ? 'waspada' : 'normal'; }
+
+  function evaluateBiometrics() {
+    const b = state.bio, p = state.patient;
+    const uaMax = p.sex === 'L' ? 7.0 : 6.0;
+    return [
+      { id: 'tensi', label: 'Tekanan Darah', val: `${b.systolic}/${b.diastolic}`, unit: 'mmHg', ref: '< 120/80', status: (b.systolic >= 140 || b.diastolic >= 90) ? 'kritis' : (b.systolic >= 120 || b.diastolic >= 80) ? 'waspada' : 'normal' },
+      { id: 'gula', label: 'Gula Darah', val: `${b.glucose}`, unit: 'mg/dL', ref: '72–99', status: b.glucose >= 126 ? 'kritis' : b.glucose >= 100 ? 'waspada' : 'normal' },
+      { id: 'kolesterol', label: 'Kolesterol', val: `${b.totalCholesterol}`, unit: 'mg/dL', ref: '< 200', status: (b.totalCholesterol >= 240 || b.ldl >= 160) ? 'kritis' : (b.totalCholesterol >= 200 || b.ldl >= 130) ? 'waspada' : 'normal' },
+      { id: 'asam_urat', label: 'Asam Urat', val: b.uricAcid.toFixed(1), unit: 'mg/dL', ref: `≤ ${uaMax.toFixed(1)}`, status: b.uricAcid >= uaMax + 1.2 ? 'kritis' : b.uricAcid > uaMax ? 'waspada' : 'normal' },
+      { id: 'spo2', label: 'SpO₂', val: `${b.spo2}`, unit: '%', ref: '95–100%', status: b.spo2 < 92 ? 'kritis' : b.spo2 <= 94 ? 'waspada' : 'normal' },
+    ];
+  }
+  function evaluateOrgans() {
+    const b = state.bio, p = state.patient;
+    const bpH = b.systolic >= 140 || b.diastolic >= 90, bpW = b.systolic >= 120 || b.diastolic >= 80;
+    const glH = b.glucose >= 126, glW = b.glucose >= 100;
+    const chH = b.totalCholesterol >= 240 || b.ldl >= 160, chW = b.totalCholesterol >= 200 || b.ldl >= 130;
+    const uaMax = p.sex === 'L' ? 7.0 : 6.0, uaH = b.uricAcid >= uaMax + 1.2, uaW = b.uricAcid > uaMax;
+    const spH = b.spo2 < 92, spW = b.spo2 <= 94;
+    const mk = (c, w) => c ? 'kritis' : w ? 'waspada' : 'normal';
+    const sc = (s, base) => s === 'normal' ? base : s === 'waspada' ? base - 11 : base - 24;
+    const defs = [
+      { id:'otak', ord:1, name:'Otak', sys:'Sistem Saraf Pusat', mod:'MRI Aksial T2', x:50, y:9.2, s:mk(spH||b.systolic>=160, spW||bpH), base:96, rec:'Jaga pola tidur 7–8 jam dan hidrasi cukup.' },
+      { id:'paru', ord:2, name:'Paru-Paru', sys:'Sistem Respirasi', mod:'CT Toraks 3D', x:43.2, y:28.5, s:mk(spH||b.respirationRate>24, spW||b.respirationRate>20), base:96, rec:'Hindari asap rokok dan lakukan pernapasan dalam.' },
+      { id:'jantung', ord:3, name:'Jantung', sys:'Kardiovaskular', mod:'CT Angiografi Koroner', x:52.8, y:31.0, s:mk((bpH&&chH)||spH, bpW||chW||b.heartRate>92), base:95, rec:'Lanjutkan olahraga aerobik teratur 150 menit/minggu.' },
+      { id:'hati', ord:4, name:'Hati', sys:'Hepatobilier', mod:'CT Abdomen Vena Porta', x:43.5, y:36.2, s:mk(chH&&glH, chW||glH), base:94, rec:'Batasi gula tambahan dan makanan tinggi lemak jenuh.' },
+      { id:'limpa', ord:5, name:'Limpa', sys:'Limfatik & Imun', mod:'CT Vaskular Lienalis', x:58.2, y:35.8, s:mk(false, uaH), base:95, rec:'Pertahankan imunitas dengan istirahat dan nutrisi seimbang.' },
+      { id:'lambung', ord:6, name:'Lambung', sys:'Gaster & Pencernaan', mod:'CT Volume Gastrik', x:53.5, y:38.2, s:mk(false, b.heartRate>92||glH), base:93, rec:'Jaga jadwal makan teratur dan kelola stres.' },
+      { id:'empedu', ord:7, name:'Kandung Empedu', sys:'Sistem Bilier', mod:'MRCP Pohon Bilier', x:44.5, y:39.2, s:mk(chH, chW), base:93, rec:'Kurangi gorengan berlebih dan konsumsi serat.' },
+      { id:'pankreas', ord:8, name:'Pankreas', sys:'Endokrin & Metabolik', mod:'CT Duktus Pankreatikus', x:50.0, y:40.5, s:mk(glH, glW), base:94, rec:'Atur indeks glikemik makanan dan evaluasi HbA1c bila perlu.' },
+      { id:'ginjal', ord:9, name:'Ginjal', sys:'Renal & Ekskresi', mod:'CT Angiografi Renal', x:42.0, y:41.2, s:mk(uaH&&bpH, bpH||uaW||glH), base:94, rec:'Cukupi minum air putih 2–2,5 liter setiap hari.' },
+      { id:'usus', ord:10, name:'Usus', sys:'Gastrointestinal', mod:'CT Kolonografi 3D', x:50.0, y:46.5, s:mk(false, glW||chW), base:92, rec:'Perbanyak serat harian dan pangan fermentasi sehat.' },
+    ];
+    return defs.map(d => ({ ...d, score: sc(d.s, d.base) }));
+  }
+
+  function buildSliders() {
+    const vital = [
+      ['systolic','Tensi Sistolik','mmHg',70,200,1],
+      ['diastolic','Tensi Diastolik','mmHg',45,130,1],
+      ['heartRate','Denyut Jantung','bpm',45,140,1],
+      ['spo2','Oksigen Darah (SpO₂)','%',84,100,1],
+      ['respirationRate','Laju Napas','rpm',8,32,1],
+    ];
+    const lab = [
+      ['glucose','Gula Darah Puasa','mg/dL',50,280,1],
+      ['uricAcid','Asam Urat','mg/dL',2,12,0.1],
+      ['totalCholesterol','Kolesterol Total','mg/dL',100,340,1],
+      ['ldl','Kolesterol LDL','mg/dL',40,230,1],
+      ['hdl','Kolesterol HDL','mg/dL',20,100,1],
+      ['triglycerides','Trigliserida','mg/dL',40,380,1],
+    ];
+    const render = (list, elId) => {
+      document.getElementById(elId).innerHTML = list.map(([k, lbl, unit, min, max, step]) => `
+        <div class="slider-item">
+          <div class="slider-top"><span>${lbl}</span><span class="mono" id="val-${k}">${state.bio[k]} ${unit}</span></div>
+          <input type="range" min="${min}" max="${max}" step="${step}" value="${state.bio[k]}"
+            oninput="state.bio.${k}=parseFloat(this.value);document.getElementById('val-${k}').textContent=this.value+' ${unit}';renderAll();" />
+        </div>`).join('');
+    };
+    render(vital, 'slidersVital');
+    render(lab, 'slidersLab');
+  }
+
+  function buildChips() {
+    document.getElementById('complaintChips').innerHTML = COMPLAINTS.map(c => {
+      const act = state.patient.notes.toLowerCase().includes(c.toLowerCase());
+      return `<button type="button" class="chip ${act?'active':''}" onclick="toggleChip('${c}')">${c}</button>`;
+    }).join('');
+  }
+  function toggleChip(c) {
+    const parts = state.patient.notes.split(',').map(s => s.trim()).filter(Boolean);
+    const has = parts.some(p => p.toLowerCase() === c.toLowerCase());
+    state.patient.notes = (has ? parts.filter(p => p.toLowerCase() !== c.toLowerCase()) : [...parts, c]).join(', ');
+    document.getElementById('pComplaint').value = state.patient.notes;
+    buildChips();
+    renderAll();
+  }
+  function setSex(sex) {
+    state.patient.sex = sex;
+    document.getElementById('sexL').classList.toggle('active', sex === 'L');
+    document.getElementById('sexP').classList.toggle('active', sex === 'P');
+    renderAll();
+  }
+  function syncPatient() {
+    state.patient.name = document.getElementById('pName').value;
+    state.patient.age = Math.max(1, parseInt(document.getElementById('pAge').value || '30', 10));
+    state.patient.notes = document.getElementById('pComplaint').value;
+    state.patient.rm = document.getElementById('pRm').value;
+    state.patient.height = Math.max(100, parseInt(document.getElementById('pHeight').value || '170', 10));
+    state.patient.weight = Math.max(25, parseInt(document.getElementById('pWeight').value || '70', 10));
+    buildChips();
+    renderAll();
+  }
+  function applyPreset(id) {
+    const map = {
+      normal: { systolic:118, diastolic:76, heartRate:72, respirationRate:15, spo2:98, glucose:89, totalCholesterol:178, ldl:96, hdl:58, triglycerides:112, uricAcid:5.4 },
+      metabolik: { systolic:152, diastolic:96, heartRate:94, respirationRate:21, spo2:93, glucose:168, totalCholesterol:248, ldl:164, hdl:39, triglycerides:224, uricAcid:7.9 },
+      observasi: { systolic:134, diastolic:85, heartRate:81, respirationRate:17, spo2:96, glucose:114, totalCholesterol:226, ldl:142, hdl:46, triglycerides:186, uricAcid:7.8 },
+    };
+    state.bio = { ...map[id] };
+    buildSliders();
+    renderAll();
+    showToast('Preset klinis diterapkan.');
+  }
+
+  function goLayer(layer) {
+    if (layer !== 'pindai' && state.isScanning) stopScan();
+    state.layer = layer;
+    document.querySelectorAll('.layer').forEach(el => el.classList.remove('active'));
+    document.getElementById(`layer-${layer}`).classList.add('active');
+    document.querySelectorAll('.step-btn').forEach(el => el.classList.toggle('active', el.dataset.layer === layer));
+    const cta = document.getElementById('headerCta');
+    cta.textContent = layer === 'input' ? 'Mulai Pindai' : layer === 'pindai' ? 'Hasil Analisis →' : layer === 'analisis' ? 'Cetak Laporan' : 'Input Baru';
+    renderAll();
+  }
+  function handleHeaderCta() {
+    if (state.layer === 'input') proceedToScan();
+    else if (state.layer === 'pindai') goLayer('analisis');
+    else if (state.layer === 'analisis') window.print();
+    else goLayer('input');
+  }
+  function proceedToScan() {
+    saveCurrentRecord(true);
+    goLayer('pindai');
+    startScan();
+  }
+  function toggleScan() {
+    if (state.isScanning) stopScan();
+    else startScan();
+  }
+  function toggleAudio() {
+    state.audioEnabled = !state.audioEnabled;
+    const btn = document.getElementById('audioToggleBtn');
+    btn.textContent = state.audioEnabled ? 'Suara: Aktif' : 'Suara: Mati';
+    btn.classList.toggle('btn-active', state.audioEnabled);
+  }
+  function startScan() {
+    stopScan();
+    ensureAudio();
+    if (state.layer !== 'pindai') goLayer('pindai');
+    state.isScanning = true;
+    state.scanProgress = 0;
+    state.scanRemaining = 60;
+    lastTickSec = -1;
+    lastOrganId = null;
+    document.getElementById('laserBeam').classList.add('active');
+    const organs = evaluateOrgans();
+    const start = performance.now();
+
+    function step(now) {
+      const elapsed = now - start;
+      const pct = Math.min(100, (elapsed / SCAN_DURATION_MS) * 100);
+      const sec = Math.floor(elapsed / 1000);
+      const rem = Math.max(0, Math.ceil((SCAN_DURATION_MS - elapsed) / 1000));
+      state.scanProgress = pct;
+      state.scanRemaining = rem;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      const frameH = document.getElementById('bodyFrame').clientHeight || 400;
+      document.getElementById('laserBeam').style.transform = `translateY(${(pct/100)*frameH - 54}px)`;
+      document.getElementById('scanOverlayText').textContent = `Memindai · ${rem} dtk · ${pct.toFixed(0)}%`;
+      document.getElementById('scanToggleBtn').textContent = `Stop (${rem}d)`;
+      document.getElementById('scanToggleBtn').className = 'btn btn-danger';
+
+      const idx = Math.min(organs.length - 1, Math.floor((pct / 100) * organs.length));
+      const cur = organs[idx];
+      if (lastOrganId !== cur.id) {
+        lastOrganId = cur.id;
+        state.selectedOrganId = cur.id;
+        renderAll();
+      }
+      if (sec !== lastTickSec && pct < 100) {
+        lastTickSec = sec;
+        if (state.audioEnabled) emitTit(cur.s === 'normal' ? 1480 : 1180, 0.052, 0.095, 0);
+      }
+      if (pct < 100 && state.isScanning) {
+        scanRaf = requestAnimationFrame(step);
+      } else if (state.isScanning) {
+        stopScan();
+        if (state.audioEnabled) playComplete();
+        showToast('Pemindaian 60 detik selesai. Buka Layer 3 Hasil Analisis.');
+      }
+    }
+    scanRaf = requestAnimationFrame(step);
+  }
+  function stopScan() {
+    if (scanRaf) cancelAnimationFrame(scanRaf);
+    scanRaf = null;
+    state.isScanning = false;
+    document.getElementById('laserBeam').classList.remove('active');
+    document.getElementById('scanToggleBtn').textContent = 'Mulai Pindai (60d)';
+    document.getElementById('scanToggleBtn').className = 'btn btn-primary';
+    document.getElementById('scanOverlayText').textContent = 'Siap · 60 dtk';
+    document.getElementById('progressFill').style.width = '100%';
+  }
+  function cycleOrgan(dir) {
+    const organs = evaluateOrgans();
+    const i = organs.findIndex(o => o.id === state.selectedOrganId);
+    state.selectedOrganId = organs[(i + dir + organs.length) % organs.length].id;
+    renderAll();
+  }
+  function saveCurrentRecord(silent = false) {
+    const organs = evaluateOrgans();
+    const rec = {
+      id: 'ex-' + Date.now(),
+      time: new Date().toLocaleString('id-ID'),
+      patient: { ...state.patient },
+      bio: { ...state.bio },
+      status: worst(organs.map(o => o.s)),
+    };
+    state.history.unshift(rec);
+    state.history = state.history.slice(0, 40);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+    renderHistory();
+    if (!silent) showToast('Hasil pemeriksaan disimpan ke Layer 4 Riwayat.');
+  }
+  function exportCsv() {
+    const rows = ['Waktu,Pasien,JK,Usia,Keluhan,Tensi,Gula,Kolesterol,AsamUrat,SpO2,Status']
+      .concat(state.history.map(r => `"${r.time}","${r.patient.name}","${r.patient.sex}",${r.patient.age},"${(r.patient.notes||'').replace(/"/g,'""')}","${r.bio.systolic}/${r.bio.diastolic}",${r.bio.glucose},${r.bio.totalCholesterol},${r.bio.uricAcid},${r.bio.spo2},${r.status}`));
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'riwayat-quantum-analyzer.csv';
+    a.click();
+  }
+  function renderHistory() {
+    document.getElementById('historyBody').innerHTML = state.history.length
+      ? state.history.map(r => `
+        <tr>
+          <td class="mono" style="color:var(--muted)">${r.time}</td>
+          <td><strong>${r.patient.name}</strong><div class="mono" style="font-size:10px;color:var(--dim)">${r.patient.sex}, ${r.patient.age} th</div></td>
+          <td style="color:var(--muted);max-width:200px">${r.patient.notes || '—'}</td>
+          <td class="mono">${r.bio.systolic}/${r.bio.diastolic}</td>
+          <td class="mono">${r.bio.glucose}</td>
+          <td class="mono">${r.bio.totalCholesterol}</td>
+          <td class="mono">${r.bio.uricAcid.toFixed(1)}</td>
+          <td class="mono" style="color:var(--cyan)">${r.bio.spo2}%</td>
+          <td class="mono ${stCls(r.status)}">${stGlyph(r.status)} ${stLabel(r.status)}</td>
+          <td><button class="btn btn-danger" style="padding:4px 8px;font-size:11px" onclick="state.history=state.history.filter(x=>x.id!=='${r.id}');localStorage.setItem(STORAGE_KEY,JSON.stringify(state.history));renderHistory();">Hapus</button></td>
+        </tr>`).join('')
+      : `<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:28px">Belum ada riwayat pemeriksaan tersimpan.</td></tr>`;
+  }
+
+  function renderAll() {
+    const p = state.patient, b = state.bio;
+    const hm = Math.max(100, p.height) / 100;
+    const bmi = p.weight / (hm * hm);
+    document.getElementById('bmiBadge').textContent = `IMT ${bmi.toFixed(1)}`;
+    document.getElementById('l1Status').textContent = p.name.trim() ? `Siap memindai: ${p.name}` : 'Isi nama pasien';
+    document.getElementById('footerPatient').textContent = `${p.name || 'Pasien'} · ${p.sex}, ${p.age} th`;
+
+    const bios = evaluateBiometrics();
+    const organs = evaluateOrgans();
+    const active = organs.find(o => o.id === state.selectedOrganId) || organs[0];
+
+    document.getElementById('scanHeaderTitle').textContent = `Pemindaian Anatomi · ${active.name}`;
+    document.getElementById('scanHeaderPatient').textContent = `${p.rm} · ${p.name} (${p.sex}, ${p.age} th)`;
+    const nOk = organs.filter(o=>o.s==='normal').length, nW = organs.filter(o=>o.s==='waspada').length, nC = organs.filter(o=>o.s==='kritis').length;
+    document.getElementById('scanCountSummary').innerHTML = `<span class="ok">● ${nOk}</span> <span class="warn">▲ ${nW}</span> ${nC?`<span class="crit">■ ${nC}</span>`:''}`;
+
+    document.getElementById('markersLayer').innerHTML = organs.map(o => {
+      const sel = o.id === active.id;
+      const color = o.s === 'normal' ? '#10b981' : o.s === 'waspada' ? '#f59e0b' : '#f43f5e';
+      return `<button class="marker ${sel?'selected':''} ${o.x>50?'left-label':''}" style="left:${o.x}%;top:${o.y}%;border-color:${color};color:${color};background:${sel?color:'rgba(5,10,18,0.86)'}" onclick="state.selectedOrganId='${o.id}';renderAll();" aria-label="${o.name}">
+        <span class="marker-label mono">${o.name} ${stGlyph(o.s)} ${o.score}%</span></button>`;
+    }).join('');
+
+    document.getElementById('bioStrip').innerHTML = bios.map(item => `
+      <div class="bio-cell" onclick="goLayer('input')">
+        <small><span>${item.label}</span><span class="${stCls(item.status)}">${stGlyph(item.status)}</span></small>
+        <strong class="mono">${item.val}</strong><span class="u mono">${item.unit}</span>
+      </div>`).join('') + `<button class="btn" style="border:0;border-radius:0;background:var(--surface-2)" onclick="goLayer('analisis')">Laporan</button>`;
+
+    document.getElementById('inspTitle').textContent = `${String(active.ord).padStart(2,'0')}/10 · ${active.name}`;
+    document.getElementById('inspSystem').textContent = active.sys;
+    document.getElementById('inspModality').textContent = active.mod;
+    document.getElementById('inspScore').textContent = `${active.score}%`;
+    document.getElementById('inspScore').className = `score-big mono ${stCls(active.s)}`;
+    document.getElementById('inspStatus').textContent = `${stGlyph(active.s)} ${stLabel(active.s)}`;
+    document.getElementById('inspStatus').className = `mono ${stCls(active.s)}`;
+    document.getElementById('inspComplaintLine').textContent = p.notes ? `Keluhan: ${p.notes}` : '';
+    document.getElementById('inspSummary').textContent = active.s === 'normal'
+      ? `Fungsi ${active.name.toLowerCase()} terpantau stabil sesuai parameter biometrik saat ini.`
+      : `Terdapat deviasi biometrik yang berkaitan dengan beban kerja ${active.name.toLowerCase()}.`;
+    document.getElementById('inspRec').textContent = active.rec;
+
+    document.getElementById('inspBars').innerHTML = bios.slice(0, 3).map(item => {
+      const pct = item.id === 'tensi' ? ((b.systolic-70)/130)*100 : item.id === 'gula' ? ((b.glucose-50)/230)*100 : ((b.totalCholesterol-100)/240)*100;
+      const col = item.status === 'normal' ? '#10b981' : item.status === 'waspada' ? '#f59e0b' : '#f43f5e';
+      return `<div class="range-row">
+        <div class="range-top"><span>${item.label}</span><span class="mono ${stCls(item.status)}">${item.val} ${item.unit}</span></div>
+        <div class="range-track"><div class="range-win" style="left:12%;width:38%"></div><div class="range-pin" style="left:${Math.max(2,Math.min(98,pct))}%;background:${col}"></div></div>
+      </div>`;
+    }).join('');
+
+    document.getElementById('abpLbl').textContent = `ABP ${b.systolic}/${b.diastolic} mmHg`;
+    document.getElementById('vHr').textContent = b.heartRate;
+    document.getElementById('vSpo2').textContent = b.spo2;
+    document.getElementById('vRr').textContent = b.respirationRate;
+
+    document.getElementById('l3PatientLine').textContent = `${p.name} · ${p.sex === 'L' ? 'Laki-laki' : 'Perempuan'}, ${p.age} th · IMT ${bmi.toFixed(1)}`;
+    document.getElementById('l3Complaint').innerHTML = `<strong>Keluhan Kesehatan:</strong> ${p.notes || 'Tidak ada keluhan dicatat.'}`;
+    document.getElementById('l3BioCards').innerHTML = bios.map(item => `
+      <div class="card">
+        <small class="mono" style="color:var(--muted)">${item.label} (${item.ref})</small>
+        <div class="mono" style="font-size:24px;font-weight:700;margin:6px 0">${item.val} <span style="font-size:11px;color:var(--muted)">${item.unit}</span></div>
+        <div class="mono ${stCls(item.status)}" style="font-size:12px">${stGlyph(item.status)} ${stLabel(item.status)}</div>
+      </div>`).join('');
+    document.getElementById('l3OrganCards').innerHTML = organs.map(o => `
+      <div class="card" style="cursor:pointer" onclick="state.selectedOrganId='${o.id}';goLayer('pindai');">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)" class="mono"><span>${String(o.ord).padStart(2,'0')}</span><span class="${stCls(o.s)}">${o.score}%</span></div>
+        <div style="font-weight:600;margin-top:4px">${o.name}</div>
+        <div style="font-size:11px;color:var(--muted)">${o.sys}</div>
+        <div class="mono ${stCls(o.s)}" style="font-size:11px;margin-top:8px">${stGlyph(o.s)} ${stLabel(o.s)}</div>
+      </div>`).join('');
+
+    renderHistory();
+  }
+
+  // Real-time 3-channel ECG / PPG / ABP Canvas Waveform
+  const cvs = document.getElementById('waveCanvas');
+  const ctx = cvs.getContext('2d');
+  let wx = 0, wPhase = 0, lastW = performance.now();
+  function ecg(t){ return 0.14*Math.exp(-Math.pow((t-0.16)/0.026,2))-0.12*Math.exp(-Math.pow((t-0.255)/0.011,2))+Math.exp(-Math.pow((t-0.285)/0.013,2))-0.28*Math.exp(-Math.pow((t-0.315)/0.013,2))+0.28*Math.exp(-Math.pow((t-0.51)/0.045,2)); }
+  function ppg(t){ const p=(t+0.86)%1; return (p<0.45?Math.pow(Math.sin(Math.min(1,p*2.2)*Math.PI),1.6)*0.9:0.22*Math.exp(-(p-0.45)*5))-0.25; }
+  function abp(t){ const p=(t+0.91)%1; if(p<0.14)return Math.sin((p/0.14)*Math.PI/2); if(p<0.32)return 1-0.36*((p-0.14)/0.18); return 0.64*Math.exp(-(p-0.32)*3); }
+  function loop(now){
+    const dt = Math.min(0.05, (now - lastW)/1000); lastW = now;
+    const r = cvs.getBoundingClientRect();
+    if (r.width > 10 && r.height > 10) {
+      if (cvs.width !== Math.floor(r.width) || cvs.height !== Math.floor(r.height)) {
+        cvs.width = Math.floor(r.width); cvs.height = Math.floor(r.height);
+        ctx.fillStyle = '#050a12'; ctx.fillRect(0,0,cvs.width,cvs.height); wx = 0;
+      }
+      const w = cvs.width, h = cvs.height, lh = h/3;
+      wPhase += (state.bio.heartRate/60)*dt;
+      const t = wPhase % 1;
+      const nx = (wx + 96*dt) % w;
+      ctx.fillStyle = '#050a12'; ctx.fillRect(nx, 0, 18, h);
+      ctx.fillStyle = '#10b981'; ctx.fillRect(nx, lh*0.66 - ecg(t)*lh*0.44, 2.2, 2.2);
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(nx, lh*1.60 - ppg(t)*lh*0.40, 2.2, 2.2);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(nx, lh*2.72 - abp(t)*lh*0.46, 2.2, 2.2);
+      wx = nx;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  buildSliders();
+  buildChips();
+  renderAll();
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>

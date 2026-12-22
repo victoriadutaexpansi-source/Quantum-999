@@ -1,0 +1,6 @@
+{
+  "name": "MedikaScan",
+  "description": "Konsol pemeriksaan 10 organ vital dan parameter biometrik klinis (tensi, gula darah, kolesterol, asam urat, SpO2) dengan animasi pemantauan medis real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
