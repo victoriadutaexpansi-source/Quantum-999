@@ -33,8 +33,20 @@ jobs:
       - name: Build web application
         run: npm run build
 
-      - name: Sync Android project
-        run: npx cap sync android
+      -       - name: Setup Capacitor Android
+        run: |
+          npm install @capacitor/core @capacitor/android
+          npm install -D @capacitor/cli
+
+          if [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.json ]; then
+            npx cap init "Quantum Analyzer" "com.victoria.quantumanalyzer" --web-dir=dist
+          fi
+
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
+          npx cap sync android
 
       - name: Build APK
         run: |
